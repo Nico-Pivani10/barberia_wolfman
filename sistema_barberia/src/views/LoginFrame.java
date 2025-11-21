@@ -13,27 +13,25 @@ public class LoginFrame extends JFrame {
     private BarberoDAO barberoDAO;
 
     public LoginFrame() {
-        super("Login - Barbería");
+        super("Login - Barbería Wolfman");
         barberoDAO = new BarberoDAO();
         initComponents();
     }
 
     private void initComponents() {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(350, 340);  // Aumento para que entre la imagen
-        setLocationRelativeTo(null);
         setLayout(new BorderLayout());
 
         // -------------------------------
-        // PANEL DE LA IMAGEN
+        // PANEL DE LA IMAGEN (ARRIBA)
         // -------------------------------
         JPanel panelImagen = new JPanel();
-        panelImagen.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        panelImagen.setBorder(BorderFactory.createEmptyBorder(10, 10, 0, 10));
 
         try {
-             ImageIcon icon = new ImageIcon("img/imagen1.png");
-            // Redimensionar si la imagen es muy grande
-            Image img = icon.getImage().getScaledInstance(150, 150, Image.SCALE_SMOOTH);
+            // Ruta como la tenías antes
+            ImageIcon icon = new ImageIcon("img/imagen1.png");
+            Image img = icon.getImage().getScaledInstance(120, 120, Image.SCALE_SMOOTH);
             JLabel lblImagen = new JLabel(new ImageIcon(img));
             panelImagen.add(lblImagen);
         } catch (Exception e) {
@@ -45,27 +43,42 @@ public class LoginFrame extends JFrame {
         add(panelImagen, BorderLayout.NORTH);
 
         // -------------------------------
-        // CAMPOS DE TEXTO
+        // PANEL CENTRAL: CAMPOS DE LOGIN
         // -------------------------------
-        JPanel panelCampos = new JPanel(new GridLayout(2, 2, 8, 8));
-        panelCampos.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
+        JPanel panelCentro = new JPanel(new GridBagLayout());
+        panelCentro.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(5, 5, 5, 5);
+        gbc.anchor = GridBagConstraints.WEST;
 
-        panelCampos.add(new JLabel("Usuario:"));
-        txtUsuario = new JTextField();
-        panelCampos.add(txtUsuario);
+        // Usuario
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        panelCentro.add(new JLabel("Usuario:"), gbc);
 
-        panelCampos.add(new JLabel("Contraseña:"));
-        txtPassword = new JPasswordField();
-        panelCampos.add(txtPassword);
+        gbc.gridx = 1;
+        txtUsuario = new JTextField(15);  // más chico
+        panelCentro.add(txtUsuario, gbc);
 
-        add(panelCampos, BorderLayout.CENTER);
+        // Contraseña
+        gbc.gridx = 0;
+        gbc.gridy = 1;
+        panelCentro.add(new JLabel("Contraseña:"), gbc);
+
+        gbc.gridx = 1;
+        txtPassword = new JPasswordField(15); // más chico
+        panelCentro.add(txtPassword, gbc);
+
+        add(panelCentro, BorderLayout.CENTER);
 
         // -------------------------------
-        // BOTONES
+        // PANEL DE BOTONES (ABAJO)
         // -------------------------------
         JPanel panelBotones = new JPanel();
-        JButton btnEntrar = new JButton("Entrar");
-        JButton btnSalir = new JButton("Salir");
+        panelBotones.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+
+        JButton btnEntrar = crearBotonAzul("Entrar");
+        JButton btnSalir = crearBotonRojo("Salir");
 
         btnEntrar.addActionListener(e -> hacerLogin());
         btnSalir.addActionListener(e -> System.exit(0));
@@ -74,8 +87,40 @@ public class LoginFrame extends JFrame {
         panelBotones.add(btnSalir);
 
         add(panelBotones, BorderLayout.SOUTH);
+
+        pack(); // ajusta al contenido
+        setLocationRelativeTo(null); // centrar
     }
 
+    // ----------------------------------------------------
+    // BOTÓN AZUL FRANCIA
+    // ----------------------------------------------------
+    private JButton crearBotonAzul(String texto) {
+        JButton btn = new JButton(texto);
+        btn.setBackground(new Color(0, 51, 160));  // Azul Francia
+        btn.setForeground(Color.WHITE);
+        btn.setFocusPainted(false);
+        btn.setFont(new Font("Arial", Font.BOLD, 14));
+        btn.setBorder(BorderFactory.createEmptyBorder(8, 20, 8, 20));
+        return btn;
+    }
+
+    // ----------------------------------------------------
+    // BOTÓN ROJO
+    // ----------------------------------------------------
+    private JButton crearBotonRojo(String texto) {
+        JButton btn = new JButton(texto);
+        btn.setBackground(new Color(214, 0, 0)); // Rojo fuerte
+        btn.setForeground(Color.WHITE);
+        btn.setFocusPainted(false);
+        btn.setFont(new Font("Arial", Font.BOLD, 14));
+        btn.setBorder(BorderFactory.createEmptyBorder(8, 20, 8, 20));
+        return btn;
+    }
+
+    // ----------------------------------------------------
+    // LÓGICA DE LOGIN
+    // ----------------------------------------------------
     private void hacerLogin() {
         String user = txtUsuario.getText().trim();
         String pass = new String(txtPassword.getPassword());

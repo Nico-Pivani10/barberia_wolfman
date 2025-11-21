@@ -3,6 +3,7 @@ package views;
 import dao.CitaDAO;
 import models.Barbero;
 import models.Cita;
+import models.Cliente;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableCellRenderer;
@@ -103,35 +104,38 @@ public class AgendaFrame extends JDialog {
             return;
         }
 
-        String nombreCliente = JOptionPane.showInputDialog(this, "Nombre del cliente:");
-        if (nombreCliente == null || nombreCliente.trim().isEmpty()) return;
+        // Abrir ventana para seleccionar cliente existente o crear uno nuevo
+        SeleccionarClienteDialog dialog =
+                new SeleccionarClienteDialog((Frame) getOwner());
+        dialog.setVisible(true);
 
-        String idClienteStr = JOptionPane.showInputDialog(this, "ID del cliente en el sistema:");
-        if (idClienteStr == null || idClienteStr.trim().isEmpty()) return;
-
-        int idCliente;
-        try {
-            idCliente = Integer.parseInt(idClienteStr);
-        } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this, "ID inválido.");
+        Cliente cliente = dialog.getClienteSeleccionado();
+        if (cliente == null) {
+            // Usuario canceló o no seleccionó nada
             return;
         }
 
-        String horaStr = (String) tabla.getValueAt(row, 0);
-        LocalTime hora = LocalTime.parse(horaStr + ":00".substring(0, 3)); // "HH:00"
-
+        String horaStr = (String) tabla.getValueAt(row, 0); // "HH:00"
+        // Construimos "HH:00:00"
+        LocalTime hora = LocalTime.parse(horaStr + ":00".substring(0, 3));
         LocalDate fecha = LocalDate.parse(txtFecha.getText().trim());
 
         Cita c = new Cita();
         c.setFecha(Date.valueOf(fecha));
         c.setHora(Time.valueOf(hora));
-        c.setClienteId(idCliente);
+        c.setClienteId(cliente.getId());
         c.setBarberoId(barbero.getId());
         c.setEstado("PROGRAMADA");
         c.setObservaciones(null);
         citaDAO.guardar(c);
 
-        tabla.setValueAt(nombreCliente, row, 1);
+        // Mostrar en la tabla el nombre del cliente
+        String nombreCompleto = cliente.getNombre();
+        if (cliente.getApellido() != null && !cliente.getApellido().isEmpty()) {
+            nombreCompleto += " " + cliente.getApellido();
+        }
+
+        tabla.setValueAt(nombreCompleto, row, 1);
         tabla.setValueAt("PROGRAMADA", row, 2);
     }
 

@@ -22,7 +22,7 @@ public class ClientesFrame extends JDialog {
     }
 
     private void initComponents() {
-        setSize(700, 400);
+        setSize(800, 400);
         setLocationRelativeTo(getOwner());
         setLayout(new BorderLayout());
 
@@ -36,7 +36,7 @@ public class ClientesFrame extends JDialog {
         btnRefrescar.addActionListener(e -> cargarTablaTodos());
 
         JPanel panelBuscar = new JPanel(new BorderLayout());
-        panelBuscar.add(new JLabel("Buscar por nombre: "), BorderLayout.WEST);
+        panelBuscar.add(new JLabel("Buscar (nombre/apellido): "), BorderLayout.WEST);
         panelBuscar.add(txtBuscar, BorderLayout.CENTER);
 
         JPanel panelBtnsTop = new JPanel();
@@ -50,7 +50,10 @@ public class ClientesFrame extends JDialog {
 
         // --------- TABLA DE CLIENTES ----------
         tabla = new JTable();
-        tabla.setModel(new DefaultTableModel(new Object[]{"ID", "Nombre", "Teléfono", "Email"}, 0));
+        tabla.setModel(new DefaultTableModel(
+                new Object[]{"ID", "Nombre", "Apellido", "Teléfono", "Email"},
+                0
+        ));
         JScrollPane scroll = new JScrollPane(tabla);
         add(scroll, BorderLayout.CENTER);
 
@@ -83,6 +86,7 @@ public class ClientesFrame extends JDialog {
 
     private void buscar() {
         String texto = txtBuscar.getText().trim();
+        // Puedes seguir usando buscarPorNombre, o adaptar a nombre/apellido en tu DAO
         List<Cliente> lista = clienteDAO.buscarPorNombre(texto);
         cargarTabla(lista);
     }
@@ -91,7 +95,13 @@ public class ClientesFrame extends JDialog {
         DefaultTableModel model = (DefaultTableModel) tabla.getModel();
         model.setRowCount(0);
         for (Cliente c : lista) {
-            model.addRow(new Object[]{c.getId(), c.getNombre(), c.getTelefono(), c.getEmail()});
+            model.addRow(new Object[]{
+                    c.getId(),
+                    c.getNombre(),
+                    c.getApellido(),   // <- nuevo campo
+                    c.getTelefono(),
+                    c.getEmail()
+            });
         }
     }
 
@@ -108,8 +118,11 @@ public class ClientesFrame extends JDialog {
     // ---------- CRUD DE CLIENTE ----------
 
     private void nuevoCliente() {
-        String nombre = JOptionPane.showInputDialog(this, "Nombre del cliente:");
+        String nombre = JOptionPane.showInputDialog(this, "Nombre:");
         if (nombre == null || nombre.trim().isEmpty()) return;
+
+        String apellido = JOptionPane.showInputDialog(this, "Apellido:");
+        if (apellido == null || apellido.trim().isEmpty()) return;
 
         String tel = JOptionPane.showInputDialog(this, "Teléfono:");
         String email = JOptionPane.showInputDialog(this, "Email:");
@@ -117,6 +130,7 @@ public class ClientesFrame extends JDialog {
 
         Cliente c = new Cliente();
         c.setNombre(nombre.trim());
+        c.setApellido(apellido.trim());
         c.setTelefono(tel);
         c.setEmail(email);
         c.setObservaciones(obs);
@@ -131,11 +145,15 @@ public class ClientesFrame extends JDialog {
         String nombre = JOptionPane.showInputDialog(this, "Nombre:", c.getNombre());
         if (nombre == null || nombre.trim().isEmpty()) return;
 
+        String apellido = JOptionPane.showInputDialog(this, "Apellido:", c.getApellido());
+        if (apellido == null || apellido.trim().isEmpty()) return;
+
         String tel = JOptionPane.showInputDialog(this, "Teléfono:", c.getTelefono());
         String email = JOptionPane.showInputDialog(this, "Email:", c.getEmail());
         String obs = JOptionPane.showInputDialog(this, "Observaciones:", c.getObservaciones());
 
         c.setNombre(nombre.trim());
+        c.setApellido(apellido.trim());
         c.setTelefono(tel);
         c.setEmail(email);
         c.setObservaciones(obs);
@@ -147,9 +165,12 @@ public class ClientesFrame extends JDialog {
         Cliente c = getClienteSeleccionado();
         if (c == null) return;
 
-        int resp = JOptionPane.showConfirmDialog(this,
-                "¿Eliminar cliente " + c.getNombre() + "?", "Confirmar",
-                JOptionPane.YES_NO_OPTION);
+        int resp = JOptionPane.showConfirmDialog(
+                this,
+                "¿Eliminar cliente " + c.getNombre() + " " + c.getApellido() + "?",
+                "Confirmar",
+                JOptionPane.YES_NO_OPTION
+        );
         if (resp == JOptionPane.YES_OPTION) {
             clienteDAO.eliminar(c.getId());
             cargarTablaTodos();
@@ -162,7 +183,6 @@ public class ClientesFrame extends JDialog {
         Cliente c = getClienteSeleccionado();
         if (c == null) return;
 
-        // Abre la ventana con el historial real del cliente
         HistorialServiciosClienteFrame hist =
                 new HistorialServiciosClienteFrame((Frame) getOwner(), c);
         hist.setVisible(true);
